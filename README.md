@@ -1,6 +1,7 @@
 ﻿# Oyen · Cat care in Malaysia
 
 Find vets, pet shops, groomers and boarding near you. Oyen is an AI-assisted portfolio project in the Malaysia Synthetic Society Lab.
+<img width="754" height="595" alt="image" src="https://github.com/user-attachments/assets/e1fb3a62-36af-4d23-8bda-8adab02ded33" />
 
 ## Try it
 Open the map or choose **Share location** for a one-time fix. Search for a Malaysian town, choose a category and tap a paw. Try asking “Ada klinik haiwan kat sini?” or “Which pet shops are in view?” Search **makan** for food near your shared position or the map centre.
