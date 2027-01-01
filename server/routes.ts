@@ -128,8 +128,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 }
 
 async function fetchPetPlaces(ne:{lat:number;lng:number},sw:{lat:number;lng:number}) {
-  if (![ne.lat,ne.lng,sw.lat,sw.lng].every(Number.isFinite) || ne.lat<=sw.lat || ne.lng<=sw.lng ||
-      ne.lat-sw.lat>0.35 || ne.lng-sw.lng>0.45) return [];
+  if (![ne.lat,ne.lng,sw.lat,sw.lng].every(Number.isFinite) || ne.lat<=sw.lat || ne.lng<=sw.lng) return [];
+  // Older clients may send an oversized viewport.
+  const lat=(ne.lat+sw.lat)/2, lng=(ne.lng+sw.lng)/2;
+  ne={lat:Math.min(ne.lat,lat+0.17),lng:Math.min(ne.lng,lng+0.22)};
+  sw={lat:Math.max(sw.lat,lat-0.17),lng:Math.max(sw.lng,lng-0.22)};
   const box=[sw.lat,sw.lng,ne.lat,ne.lng].join(",");
   const query=`[out:json][timeout:15];(
     nwr["amenity"~"^(veterinary|animal_boarding|animal_grooming)$"]["name"](${box});

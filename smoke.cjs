@@ -24,11 +24,17 @@ async function run(){
    await new Promise(resolve=>setTimeout(resolve,150));
  }
  browser=await puppeteer.launch({executablePath:process.env.BROWSER_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
- for(const [width,height,code] of [[1366,768,0],[360,640,1],[390,844,2],[320,568,3],[375,667,4]]){
+ for(const [width,height,code] of [[778,1208,0],[1920,1080,0],[1366,768,0],[360,640,1],[390,844,2],[320,568,3],[375,667,4]]){
  const p=await browser.newPage();p.setDefaultTimeout(4500);
  await p.setViewport({width,height});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.setRequestInterception(true);
+ const sizes=[];
+ p.on('request',r=>{
+   if(!r.url().startsWith(base+'/api/landmarks?'))return;
+   const q=new URL(r.url()).searchParams;
+   sizes.push(['lat','lng'].map(axis=>q.get('northEast['+axis+']')-q.get('southWest['+axis+']')));
+ });
  p.on('request',r=>r.url().startsWith(base+'/api/landmarks')?r.respond({contentType:'application/json',body:'[]'}):r.url().startsWith(base)?r.continue():r.abort());
  await p.evaluateOnNewDocument(code=>Object.defineProperty(navigator,'geolocation',{value:code===4?undefined:{getCurrentPosition(ok,fail){code?fail({code}):ok({coords:{latitude:5.41234,longitude:100.33234}})}}}),code);
  await p.goto(base);
@@ -51,6 +57,7 @@ async function run(){
    await p.type(field,'offline');await p.keyboard.press('Enter');
    await p.waitForFunction(()=>document.body.innerText.includes('Chat Oyen'));
  }
+ assert(sizes.length && sizes.every(([lat,lng])=>lat>0 && lat<=0.35 && lng>0 && lng<=0.45));
  assert.deepEqual(errors,[]);
  console.log('PASS',width,height,code);await p.close();
  }

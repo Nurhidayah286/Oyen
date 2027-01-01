@@ -63,6 +63,7 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
     return R * c;
   };
 
+  const [limited,setLimited] = useState(false);
   // Initialize map
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
@@ -79,15 +80,15 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
     // Update bounds when map moves
     const updateBounds = () => {
       const mapBounds = map.getBounds();
+      const centre = map.getCenter();
+      const north = Math.min(mapBounds.getNorth(), centre.lat + 0.17);
+      const south = Math.max(mapBounds.getSouth(), centre.lat - 0.17);
+      const east = Math.min(mapBounds.getEast(), centre.lng + 0.22);
+      const west = Math.max(mapBounds.getWest(), centre.lng - 0.22);
+      setLimited(north < mapBounds.getNorth() || east < mapBounds.getEast());
       const newBounds: MapBounds = {
-        northEast: {
-          lat: mapBounds.getNorthEast().lat,
-          lng: mapBounds.getNorthEast().lng,
-        },
-        southWest: {
-          lat: mapBounds.getSouthWest().lat,
-          lng: mapBounds.getSouthWest().lng,
-        },
+        northEast:{lat:north,lng:east},
+        southWest:{lat:south,lng:west}
       };
       setBounds(newBounds);
       onBoundsChange?.(newBounds);
@@ -390,7 +391,7 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
           <div className="flex items-center space-x-1 text-sm">
             <MapPin className="h-4 w-4 text-orange-600" />
             <span className="font-medium text-orange-800">{!error && !isLoading && mapStats.landmarkCount}</span>
-            <span className="text-orange-600">{isLoading ? "loading" : error ? "unavailable" : landmarks.length ? "pet places" : "matches - zoom out or move"}</span>
+            <span className="text-orange-600">{isLoading ? "loading" : error ? "unavailable" : landmarks.length ? (limited ? "near centre" : "pet places") : (limited ? "near centre - zoom in" : "matches - move map")}</span>
           </div>
         </div>
       </div>
