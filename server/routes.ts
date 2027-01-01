@@ -69,7 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||!el.tags?.name) return [];
         const distance=Math.round(111195*Math.hypot(p.lat-lat,(p.lon-lng)*Math.cos(lat*Math.PI/180)));
         return distance>2000 ? [] : [{lat:p.lat,lon:p.lon,display_name:el.tags.name,distance,
-          kind:el.tags.amenity.replaceAll("_"," ")+" ? ~"+distance+" m"}];
+          kind:el.tags.amenity.replaceAll("_"," ")+" - ~"+distance+" m"}];
       });
       res.set("Cache-Control","no-store").json(places.sort((a:any,b:any)=>a.distance-b.distance).slice(0,12));
     } catch {res.sendStatus(503)}
@@ -153,7 +153,7 @@ async function fetchPetPlaces(ne:{lat:number;lng:number},sw:{lat:number;lng:numb
       t.amenity==="animal_grooming"||t.shop==="pet_grooming"||/grooming/i.test(t.name)?"Grooming":"Pet shop";
     return [{id:el.id*10+({node:1,way:2,relation:3}[el.type as string]||0),title:t.name,
       latitude:p.lat,longitude:p.lon,category,cat,
-      description:category+(cat?" ? Cats mentioned in listing.":" ? Cat services unconfirmed.")+" Contact the venue before visiting.",
+      description:category+(cat?" - Cats mentioned in listing.":" - Cat services unconfirmed.")+" Contact the venue before visiting.",
       location:[t["addr:street"],t["addr:city"]].filter(Boolean).join(", ")}];
   }).sort((a:any,b:any)=>Number(b.cat)-Number(a.cat));
 }

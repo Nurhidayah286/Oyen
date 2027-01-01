@@ -50,7 +50,7 @@ export default function Home() {
       </header>
       <section className="grid md:grid-cols-2 items-center gap-6 py-10 lg:py-16">
         <div>
-          <p className="uppercase text-xs tracking-[.18em] font-bold text-[#a7461e]">Malaysia?s cat care map</p>
+          <p className="uppercase text-xs tracking-[.18em] font-bold text-[#a7461e]">Malaysia's cat care map</p>
           <h1 className="mt-5 text-5xl lg:text-7xl font-black tracking-tighter leading-[1.04]">Find cat care<br/>with <span className="text-[#ce501c]">Oyen.</span></h1>
           <p className="mt-5 max-w-md text-lg text-[#48605a]">Find vets, pet shops, groomers and cat hotels near you. Ask Oyen in English or Bahasa Melayu.</p>
           <Link href="/map" className="mt-7 inline-flex items-center gap-4 bg-[#164e43] hover:bg-[#23665a] text-white rounded-full py-4 px-6 font-semibold">Explore the map <ArrowRight size={19}/></Link>

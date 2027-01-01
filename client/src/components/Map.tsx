@@ -390,7 +390,7 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
           <div className="flex items-center space-x-1 text-sm">
             <MapPin className="h-4 w-4 text-orange-600" />
             <span className="font-medium text-orange-800">{!error && !isLoading && mapStats.landmarkCount}</span>
-            <span className="text-orange-600">{isLoading ? "loading" : error ? "unavailable" : landmarks.length ? "pet places" : "matches ? zoom out or move"}</span>
+            <span className="text-orange-600">{isLoading ? "loading" : error ? "unavailable" : landmarks.length ? "pet places" : "matches - zoom out or move"}</span>
           </div>
         </div>
       </div>
