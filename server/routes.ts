@@ -58,6 +58,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const query = `[out:json][timeout:14];nwr(around:2000,${lat},${lng})["amenity"~"^(restaurant|cafe|fast_food|food_court|ice_cream)$"]["name"];out center;`;
     try {
       const response = await fetch("https://overpass-api.de/api/interpreter", {
+      headers:{"User-Agent":"OyenMalaysia/1.0 (https://github.com/Nurhidayah286/Oyen)","Accept":"application/json"},
         method:"POST", body:new URLSearchParams({data:query}), signal:AbortSignal.timeout(18000)
       });
       if (!response.ok) throw Error();
@@ -131,11 +132,12 @@ async function fetchPetPlaces(ne:{lat:number;lng:number},sw:{lat:number;lng:numb
       ne.lat-sw.lat>0.35 || ne.lng-sw.lng>0.45) return [];
   const box=[sw.lat,sw.lng,ne.lat,ne.lng].join(",");
   const query=`[out:json][timeout:15];(
-    nwr["amenity"~"^(veterinary|animal_boarding)$"]["name"](${box});
+    nwr["amenity"~"^(veterinary|animal_boarding|animal_grooming)$"]["name"](${box});
     nwr["shop"~"^(pet|pet_grooming)$"]["name"](${box});
-    nwr["name"~"cat hotel|hotel kucing|cat boarding|cat grooming|klinik haiwan|kedai haiwan",i](${box});
+    nwr["name"~"cat hotel|hotel kucing|cat boarding|pet grooming|cat grooming|klinik haiwan|kedai haiwan",i](${box});
   );out center 180;`;
   const response=await fetch("https://overpass-api.de/api/interpreter",{
+      headers:{"User-Agent":"OyenMalaysia/1.0 (https://github.com/Nurhidayah286/Oyen)","Accept":"application/json"},
     method:"POST",body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(19000)
   });
   if(!response.ok) throw Error("Map provider unavailable");
@@ -148,7 +150,7 @@ async function fetchPetPlaces(ne:{lat:number;lng:number},sw:{lat:number;lng:numb
     if(!cat && /^(dogs?|canine)$/i.test(t.animal_boarding||t.veterinary||t.pet||"")) return [];
     const category=t.amenity==="veterinary"||/klinik haiwan/i.test(t.name)?"Vet":
       t.amenity==="animal_boarding"||/cat hotel|hotel kucing|cat boarding/i.test(t.name)?"Boarding":
-      t.shop==="pet_grooming"||/grooming/i.test(t.name)?"Grooming":"Pet shop";
+      t.amenity==="animal_grooming"||t.shop==="pet_grooming"||/grooming/i.test(t.name)?"Grooming":"Pet shop";
     return [{id:el.id*10+({node:1,way:2,relation:3}[el.type as string]||0),title:t.name,
       latitude:p.lat,longitude:p.lon,category,cat,
       description:category+(cat?" ? Cats mentioned in listing.":" ? Cat services unconfirmed.")+" Contact the venue before visiting.",

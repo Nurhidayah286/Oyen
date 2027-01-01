@@ -48,8 +48,8 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
   const { data: allPlaces = emptyLandmarks, isLoading, error } = useLandmarks(bounds);
 
   const [category,setCategory] = useState("All pet care");
-  const landmarks = useMemo(()=>allPlaces.filter(p=>category==="All pet care" ||
-    (category==="Cats mentioned" ? p.cat : p.category===category)),[category,allPlaces]);
+  const landmarks = useMemo(()=>allPlaces.filter(p=>p.category && (category==="All pet care" ||
+    (category==="Cats mentioned" ? p.cat : p.category===category))),[category,allPlaces]);
   // Calculate distance between two points using Haversine formula
   const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
     const R = 6371; // Earth's radius in kilometers
@@ -67,7 +67,7 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
 
-    const map = L.map(mapRef.current, { zoomControl: false }).setView([3.1390, 101.6869], 13); // Kuala Lumpur, Malaysia coordinates
+    const map = L.map(mapRef.current, { zoomControl: false }).setView([3.1390, 101.6869], 12); // Kuala Lumpur, Malaysia coordinates
 
     // Add initial tile layer
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -389,8 +389,8 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
         <div className="bg-gradient-to-r from-orange-50/95 to-amber-50/95 backdrop-blur-sm rounded-xl shadow-lg border-2 border-orange-200/50 px-4 py-2">
           <div className="flex items-center space-x-1 text-sm">
             <MapPin className="h-4 w-4 text-orange-600" />
-            <span className="font-medium text-orange-800">{mapStats.landmarkCount}</span>
-            <span className="text-orange-600">{error ? "unavailable" : landmarks.length ? "pet places" : "found ? try zooming or moving"}</span>
+            <span className="font-medium text-orange-800">{!error && !isLoading && mapStats.landmarkCount}</span>
+            <span className="text-orange-600">{isLoading ? "loading" : error ? "unavailable" : landmarks.length ? "pet places" : "matches ? zoom out or move"}</span>
           </div>
         </div>
       </div>
