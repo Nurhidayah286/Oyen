@@ -162,6 +162,10 @@ async function fetchPetPlaces(ne:{lat:number;lng:number},sw:{lat:number;lng:numb
 }
 
 async function geocodeLocation(query: string) {
+  // OSM neighbourhood centre: https://mapcarta.com/37846966
+  if (/^(?:taman\s+)?melawati(?:,?\s+selangor)?$/i.test(query.trim())) {
+    return [{display_name:"Taman Melawati, Selangor",lat:3.2083,lon:101.7525}];
+  }
   try {
     // Use Nominatim (OpenStreetMap) geocoding service
     const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=my&limit=5`;

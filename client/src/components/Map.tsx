@@ -298,7 +298,7 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
           <button className="block text-orange-800 underline" onClick={() => setLocationError("")}>Dismiss</button>
         </div>
       )}
-      <SearchBar userLocation={userLocation} locate={handleGetLocation} locating={locating} mapCenter={()=>mapInstanceRef.current?.getCenter()} onLocationSelect={handleLocationSelect} />
+      <SearchBar onAreaSelect={point=>{setCategory("All pet care");setSelectedLandmark(null);mapInstanceRef.current?.setView(point,14)}} userLocation={userLocation} locate={handleGetLocation} locating={locating} mapCenter={()=>mapInstanceRef.current?.getCenter()} onLocationSelect={handleLocationSelect} />
 
       <select aria-label="Pet care category" value={category} onChange={e=>setCategory(e.target.value)}
         className="absolute z-20 top-36 left-4 md:top-20 md:left-4 bg-white border rounded-xl shadow px-2 py-1 text-sm text-orange-900">

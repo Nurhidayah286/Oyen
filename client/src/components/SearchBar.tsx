@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 type Point = { lat: number; lng: number };
 type Place = { lat: number; lon: number; display_name: string; kind?: string };
 type Props = {
+  onAreaSelect: (point: Point) => void;
   onLocationSelect: (point: Point, data: Place) => void;
   userLocation: Point | null;
   mapCenter: () => Point | undefined;
@@ -11,7 +12,7 @@ type Props = {
   locating: boolean;
 };
 
-export function SearchBar({ onLocationSelect, userLocation, mapCenter, locate, locating }: Props) {
+export function SearchBar({ onAreaSelect, onLocationSelect, userLocation, mapCenter, locate, locating }: Props) {
   const [query,setQuery] = useState("");
   const [items,setItems] = useState<Place[]>([]);
   const [message,setMessage] = useState("");
@@ -38,6 +39,27 @@ export function SearchBar({ onLocationSelect, userLocation, mapCenter, locate, l
       if (!response.ok) throw Error();
       const data: Place[] = await response.json();
       if (id !== seq.current) return;
+      if (!point && data.length) {
+        const area = data[0];
+        onAreaSelect({lat:area.lat,lng:area.lon});
+        setMessage("Finding pet care near " + area.display_name + "...");
+        const bounds = new URLSearchParams({
+          "northEast[lat]":String(area.lat+0.028),"northEast[lng]":String(area.lon+0.028),
+          "southWest[lat]":String(area.lat-0.028),"southWest[lng]":String(area.lon-0.028)
+        });
+        const nearby = await fetch("/api/landmarks?" + bounds);
+        if (!nearby.ok) throw Error();
+        const places = await nearby.json();
+        if (id !== seq.current) return;
+        const distance = (p: {latitude:number;longitude:number}) =>
+          Math.hypot(p.latitude-area.lat,(p.longitude-area.lon)*Math.cos(area.lat*Math.PI/180));
+        places.sort((a: typeof places[number],b: typeof places[number])=>distance(a)-distance(b));
+        setItems(places.slice(0,12).map((p: typeof places[number])=>({
+          lat:p.latitude,lon:p.longitude,display_name:p.title,kind:p.category
+        })));
+        setMessage((places.length ? "Pet care near " : "No mapped pet care near ") + area.display_name);
+        return;
+      }
       setItems(data);
       setMessage(data.length ? label : point ? "No food spots found within 2 km. Try another area." : "No places found in Malaysia.");
     } catch {
@@ -51,7 +73,7 @@ export function SearchBar({ onLocationSelect, userLocation, mapCenter, locate, l
     reset(query);
     setChoice(true);
   }
-  const food = items.some(p=>p.kind);
+  const food = /^(Near your shared location|Near map centre)$/.test(message);
   return <form onSubmit={e=>{e.preventDefault();submit()}} className="absolute top-20 left-4 right-20 md:top-4 md:left-80 md:right-auto md:w-96 z-40 text-slate-800 rounded-2xl bg-white shadow-lg border border-orange-200">
     <div className="flex items-center p-2">
       <input aria-label="Search an area" className="min-w-0 flex-1 px-2 py-2 text-sm" value={query} placeholder="Search an area, e.g. Melawati" onChange={e=>reset(e.target.value)}/>
