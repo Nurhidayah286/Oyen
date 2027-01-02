@@ -1,4 +1,4 @@
-﻿# Oyen · Cat care in Malaysia
+# Oyen · Cat care in Malaysia
 
 Find vets, pet shops, groomers and boarding near you. Oyen is an AI-assisted portfolio project in the Malaysia Synthetic Society Lab.
 <img width="754" height="595" alt="image" src="https://github.com/user-attachments/assets/e1fb3a62-36af-4d23-8bda-8adab02ded33" />
@@ -11,7 +11,7 @@ Open the map or choose **Share location** for a one-time fix. Search for a Malay
 ## How it works
 React, TypeScript and Leaflet display OpenStreetMap data. Express sends submitted place searches to Nominatim and retrieves listings via Overpass. The map view and approximate search area go to map services. Favourites stay in browser storage. Listings may be incomplete. Confirm cat services and hours directly with the venue.
 
-Common pet queries select matching entries from the map. Other questions use local Ollama by default. I used AI coding assistance to recover a travel prototype, repair location handling, design the cat-care experience and test the flow. The smaller Qwen model on a two-core server answered short prompts in about two seconds warm, but struggled with Malay explanations. That informed the listing-based responses. No synthetic personas were used.
+Every chat question goes to the configured model with recent messages and listings from the map. The demo runs Qwen3 1.7B through Ollama on an existing two-core Hostinger server. I used AI coding assistance to recover a travel prototype, repair location handling, design the cat-care experience and test the flow. The smaller Qwen model on a two-core server answered short prompts in about two seconds warm, but struggled with Malay explanations. The first reply can take longer while the model loads. No synthetic personas were used.
 
 ## Run locally
 Use Node.js 24, npm and Ollama. Run these from the repository root.
