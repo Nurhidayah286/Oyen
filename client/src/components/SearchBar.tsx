@@ -54,7 +54,7 @@ export function SearchBar({ onLocationSelect, userLocation, mapCenter, locate, l
   const food = items.some(p=>p.kind);
   return <form onSubmit={e=>{e.preventDefault();submit()}} className="absolute top-20 left-4 right-20 md:top-4 md:left-80 md:right-auto md:w-96 z-40 text-slate-800 rounded-2xl bg-white shadow-lg border border-orange-200">
     <div className="flex items-center p-2">
-      <input aria-label="Search places or food" className="min-w-0 flex-1 px-2 py-2 text-sm" value={query} placeholder="Town, place or makan" onChange={e=>reset(e.target.value)}/>
+      <input aria-label="Search an area" className="min-w-0 flex-1 px-2 py-2 text-sm" value={query} placeholder="Search an area, e.g. Melawati" onChange={e=>reset(e.target.value)}/>
       {query && <button type="button" className="p-2" aria-label="Clear search" onClick={()=>reset("")}><X size={16}/></button>}
       <button aria-label="Search" className="rounded-xl p-2 bg-orange-700 text-white"><Search size={18}/></button>
     </div>

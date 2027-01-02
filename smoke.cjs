@@ -40,10 +40,9 @@ async function run(){
  await p.goto(base);
  await p.waitForSelector('main h1');
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await p.click('section a[href="/map"]');
+ await p.click('main section button');
  await p.waitForSelector('.leaflet-container');
- await p.waitForSelector('[aria-label="Get my location"]');
- await p.click('[aria-label="Get my location"]');
+ assert.equal(await p.$('[aria-label="Get my location"],[aria-label="Zoom in"],[aria-label="Zoom out"],[title="View your favorite landmarks"]'),null);
  if(!code)await p.waitForSelector('.leaflet-overlay-pane path');
  else await p.waitForFunction(t=>document.body.innerText.includes(t),{},['','Location blocked','Location unavailable','Location timed out','does not support'][code]);
  await p.click('[aria-label="Chat with Oyen"]');

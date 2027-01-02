@@ -1,6 +1,6 @@
 ﻿import { requestOnce } from "@/lib/location-intent";
 import { Link, useLocation } from "wouter";
-import { Cat, ArrowRight, MapPinned, MessageCircle, Heart } from "lucide-react";
+import { Cat, ArrowRight, MapPinned, MessageCircle } from "lucide-react";
 
 function Postcard() {
   return <svg viewBox="0 0 500 450" className="w-full max-w-md mx-auto" role="img" aria-label="Oyen the orange cat in front of the Petronas Twin Towers">
@@ -59,8 +59,8 @@ export default function Home() {
         </div>
         <Postcard/>
       </section>
-      <section aria-label="Getting started" className="grid md:grid-cols-3 gap-6 border-t border-[#173f38]/15 py-8">
-        {([[MapPinned,"Find pet care","Search for a town or tap the arrow to find yourself."],[MessageCircle,"Ask Oyen","Tap the cat and try “Mana klinik haiwan terdekat?”"],[Heart,"Save a favourite","Tap the heart on a place to keep it on this device."]] as const).map(([Icon,title,copy])=>
+      <section aria-label="Getting started" className="grid md:grid-cols-2 gap-6 border-t border-[#173f38]/15 py-8">
+        {([[MapPinned,"Find pet care","Search for a town or neighbourhood, then choose a pet service."],[MessageCircle,"Ask Oyen","Tap the cat and try “Mana klinik haiwan terdekat?”"]] as const).map(([Icon,title,copy])=>
           <div key={String(title)} className="flex gap-3"><Icon className="shrink-0 text-orange-700"/><div><h2 className="font-bold">{String(title)}</h2><p className="mt-1 text-sm text-[#48605a]">{String(copy)}</p></div></div>)}
       </section>
     </div>

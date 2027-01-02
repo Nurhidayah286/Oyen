@@ -1,4 +1,4 @@
-import { X, ExternalLink, Share, Heart } from "lucide-react";
+import { X, ExternalLink, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Landmark } from "@shared/schema";
@@ -112,36 +112,7 @@ export function LandmarkPopup({ landmark, onClose, userLocation }: LandmarkPopup
               Search Info
             </Button>
             
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => {
-                const favorites = JSON.parse(localStorage.getItem('favoriteLandmarks') || '[]');
-                const isAlreadyFavorite = favorites.some((fav: any) => fav.id === landmark.id);
-                
-                if (isAlreadyFavorite) {
-                  const updated = favorites.filter((fav: any) => fav.id !== landmark.id);
-                  localStorage.setItem('favoriteLandmarks', JSON.stringify(updated));
-                  alert('Removed from favorites! 💔');
-                } else {
-                  favorites.push({
-                    id: landmark.id,
-                    title: landmark.title,
-                    latitude: landmark.latitude,
-                    longitude: landmark.longitude,
-                    wikipediaUrl: landmark.wikipediaUrl,
-                    description: landmark.description,
-                    location: landmark.location
-                  });
-                  localStorage.setItem('favoriteLandmarks', JSON.stringify(favorites));
-                  alert('Added to favorites! 💖');
-                }
-              }}
-              className="text-orange-500 hover:text-orange-700 h-8 w-8"
-              title="Add to favorites"
-            >
-              <Heart className="h-4 w-4" />
-            </Button>
+
           </div>
         </CardContent>
       </Card>

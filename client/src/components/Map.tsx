@@ -5,7 +5,6 @@ import "leaflet/dist/leaflet.css";
 import { useLandmarks } from "@/hooks/use-landmarks";
 import { LandmarkPopup } from "./LandmarkPopup";
 import { SearchBar } from "./SearchBar";
-import { MapControls } from "./MapControls";
 import { Button } from "@/components/ui/button";
 import { MapPin, Eye, Menu, Building2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -233,57 +232,12 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
         iconAnchor: [10, 10]
       });
       
-      // Create popup content with save option
-      const popupContent = document.createElement('div');
-      popupContent.innerHTML = `
-        <div style="text-align: center; padding: 5px;">
-          <strong>${popupText(locationData?.display_name || 'Search location')}</strong><br>
-          <button id="save-search-btn" style="
-            background: linear-gradient(135deg, #ff7b42, #ff9f42);
-            border: none;
-            color: white;
-            padding: 6px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 8px;
-            font-size: 12px;
-          ">🐾 Save to Favorites</button>
-        </div>
-      `;
-      
-      // Add click event to save button
-      popupContent.querySelector('#save-search-btn')?.addEventListener('click', () => {
-        const favorites = JSON.parse(localStorage.getItem('favoriteLandmarks') || '[]');
-        const searchFavorite = {
-          id: Date.now(), // Use timestamp as unique ID
-          title: locationData?.display_name || 'Search location',
-          latitude: location.lat,
-          longitude: location.lng,
-          wikipediaUrl: null,
-          description: `Searched location: ${locationData?.display_name || 'Unknown location'}`,
-          location: 'Searched Place'
-        };
-        
-        favorites.push(searchFavorite);
-        localStorage.setItem('favoriteLandmarks', JSON.stringify(favorites));
-        alert('Search location saved to favorites! 🐾');
-      });
-      
+      const popupContent = document.createElement("strong");
+      popupContent.textContent = locationData?.display_name || "Search location";
+
       searchMarkerRef.current = L.marker([location.lat, location.lng], { icon: searchIcon })
         .addTo(mapInstanceRef.current)
         .bindPopup(popupContent);
-    }
-  }, []);
-
-  const handleZoomIn = useCallback(() => {
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.zoomIn();
-    }
-  }, []);
-
-  const handleZoomOut = useCallback(() => {
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.zoomOut();
     }
   }, []);
 
@@ -344,7 +298,6 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
           <button className="block text-orange-800 underline" onClick={() => setLocationError("")}>Dismiss</button>
         </div>
       )}
-      <MapControls onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onGetLocation={()=>handleGetLocation()} locating={locating} />
       <SearchBar userLocation={userLocation} locate={handleGetLocation} locating={locating} mapCenter={()=>mapInstanceRef.current?.getCenter()} onLocationSelect={handleLocationSelect} />
 
       <select aria-label="Pet care category" value={category} onChange={e=>setCategory(e.target.value)}
@@ -394,60 +347,6 @@ export function Map({ onBoundsChange, onLocationChange }: MapProps = {}) {
             <span className="text-orange-600">{isLoading ? "loading" : error ? "unavailable" : landmarks.length ? (limited ? "near centre" : "pet places") : (limited ? "near centre - zoom in" : "matches - move map")}</span>
           </div>
         </div>
-      </div>
-
-      {/* Favorites Button */}
-      <div className="absolute top-36 right-4 z-30">
-        <Button
-          size="icon"
-          variant="secondary"
-          onClick={() => {
-            const favorites = JSON.parse(localStorage.getItem('favoriteLandmarks') || '[]');
-            if (favorites.length === 0) {
-              alert('No favorite places saved yet!\nClick the heart button on places to save them.');
-            } else {
-              // Create a better favorites display
-              let favoritesDisplay = 'Your Favorite Places to Visit:\n\n';
-              favorites.forEach((fav: any, index: number) => {
-                favoritesDisplay += `${index + 1}. ${fav.title}\n`;
-                if (fav.location) favoritesDisplay += `   Type: ${fav.location}\n`;
-                if (fav.wikipediaUrl) {
-                  favoritesDisplay += `   Wikipedia: Available ✓\n`;
-                } else {
-                  favoritesDisplay += `   Info: Search available\n`;
-                }
-                favoritesDisplay += '\n';
-              });
-              
-              const userChoice = prompt(favoritesDisplay + 'Enter number to open landmark\nOr type "remove X" to delete item X\n(or cancel):');
-              if (userChoice) {
-                if (userChoice.toLowerCase().startsWith('remove ')) {
-                  const removeIndex = Number(userChoice.split(' ')[1]) - 1;
-                  if (removeIndex >= 0 && removeIndex < favorites.length) {
-                    const removedItem = favorites[removeIndex];
-                    favorites.splice(removeIndex, 1);
-                    localStorage.setItem('favoriteLandmarks', JSON.stringify(favorites));
-                    alert(`Removed "${removedItem.title}" from favorites! 💔`);
-                  }
-                } else if (!isNaN(Number(userChoice))) {
-                  const index = Number(userChoice) - 1;
-                  if (index >= 0 && index < favorites.length) {
-                    const selectedFav = favorites[index];
-                    if (selectedFav.wikipediaUrl) {
-                      window.open(selectedFav.wikipediaUrl, '_blank');
-                    } else {
-                      window.open(`https://www.google.com/search?q=${encodeURIComponent(selectedFav.title + " Malaysia")}`, '_blank');
-                    }
-                  }
-                }
-              }
-            }
-          }}
-          className="w-12 h-12 bg-gradient-to-br from-orange-100/95 to-amber-100/95 backdrop-blur-sm rounded-xl shadow-lg border-2 border-orange-200/50 hover:from-orange-200/95 hover:to-amber-200/95"
-          title="View your favorite landmarks"
-        >
-          <span className="text-xl">🐾</span>
-        </Button>
       </div>
 
       {/* Landmark Popup */}
